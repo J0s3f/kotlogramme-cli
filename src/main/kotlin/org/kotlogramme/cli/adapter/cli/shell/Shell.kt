@@ -874,6 +874,7 @@ class Shell(
             "sessions                both        list active sessions, or drop one",
             "chat-photo-history      cli         the chat's profile-photo change history",
             "profile-photos          cli         list a user's profile photos",
+            "topics                  cli         list the topics of a forum group",
             "stickers                both        list the installed sticker sets",
             "sticker-set             both        show a set with its stickers numbered",
             "send-sticker            both        send a sticker into a chat",

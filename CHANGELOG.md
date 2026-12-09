@@ -2,6 +2,15 @@
 
 All notable changes to `kotlogramme-cli` are recorded here.
 
+## 0.12.0 - 2026-12-09
+
+Built on the `kotlogram` `v0.9.18` tag, resolved from JitPack (Telegram TL layer 234).
+
+### Features
+
+- `topics <chat>` lists the topics of a forum supergroup, with `--query`, `--closed` / `--open`, `--icon`,
+  `--limit` and `--after` for paging. See `docs/features.md`.
+
 ## 0.11.2 - 2026-11-21
 
 Built on the `kotlogram` `v0.9.17` tag, resolved from JitPack.

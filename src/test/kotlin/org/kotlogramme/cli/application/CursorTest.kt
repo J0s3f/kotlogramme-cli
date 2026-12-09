@@ -2,6 +2,7 @@ package org.kotlogramme.cli.application
 
 import org.kotlogramme.cli.domain.Chat
 import org.kotlogramme.cli.domain.ChatKind
+import org.kotlogramme.cli.domain.ForumTopic
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -63,5 +64,31 @@ class ListingCursorTest {
         )
 
         assertEquals("7:5:0", ListingCursor.formatDialogs(chat))
+    }
+
+    @Test
+    fun `topics parses a cursor into the offset triple`() {
+        val cursor = ListingCursor.parseTopics("1700000000000:41:3")
+
+        assertEquals(1_700_000_000_000L, cursor.dateMillis)
+        assertEquals(41, cursor.topMessageId)
+        assertEquals(3, cursor.topicId)
+    }
+
+    @Test
+    fun `topics rejects a malformed cursor`() {
+        assertFailsWith<IllegalArgumentException> { ListingCursor.parseTopics("1:2") }
+        assertFailsWith<IllegalArgumentException> { ListingCursor.parseTopics("1:2:3:4") }
+        assertFailsWith<IllegalArgumentException> { ListingCursor.parseTopics("a:b:c") }
+    }
+
+    @Test
+    fun `topics formats the cursor from a topic and parses it back`() {
+        val topic = ForumTopic(3, "t", Instant.ofEpochMilli(1_700_000_000_000), 41, null, 0, 0, false, false, false, false)
+
+        val formatted = ListingCursor.formatTopics(topic)
+
+        assertEquals("1700000000000:41:3", formatted)
+        assertEquals(TopicsCursor(1_700_000_000_000L, 41, 3), ListingCursor.parseTopics(formatted))
     }
 }

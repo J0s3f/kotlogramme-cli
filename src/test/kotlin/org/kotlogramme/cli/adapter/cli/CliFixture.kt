@@ -19,6 +19,7 @@ import org.kotlogramme.cli.application.port.api.ListFolders
 import org.kotlogramme.cli.application.port.api.Listen
 import org.kotlogramme.cli.application.port.api.LoginStep
 import org.kotlogramme.cli.application.port.api.MessageWriter
+import org.kotlogramme.cli.application.port.api.ForumTopics
 import org.kotlogramme.cli.application.port.api.Photos
 import org.kotlogramme.cli.application.port.api.ReadHistory
 import org.kotlogramme.cli.application.port.api.SearchMessages
@@ -53,6 +54,7 @@ import org.kotlogramme.cli.domain.InlineResult
 import org.kotlogramme.cli.domain.MediaFileKind
 import org.kotlogramme.cli.domain.Message
 import org.kotlogramme.cli.domain.Participant
+import org.kotlogramme.cli.domain.ForumTopic
 import org.kotlogramme.cli.domain.Photo
 import org.kotlogramme.cli.domain.Session
 import org.kotlogramme.cli.domain.StickerPack
@@ -370,6 +372,34 @@ internal class FakePhotos(
         return profile
     }
 }
+
+/** A [ForumTopics] returning canned topics and recording every request. */
+internal class FakeForumTopics(private val canned: List<ForumTopic> = emptyList()) : ForumTopics {
+    val calls = mutableListOf<ForumTopicsCall>()
+
+    override fun topics(
+        reference: String,
+        limit: Int,
+        cursor: String?,
+        query: String?,
+        closed: Boolean?,
+        iconEmojiId: Long?,
+    ): List<ForumTopic> {
+        if (cursor != null) ListingCursor.parseTopics(cursor)
+        calls += ForumTopicsCall(reference, limit, cursor, query, closed, iconEmojiId)
+        return canned
+    }
+}
+
+/** A forum-topics request, as the command passed it to the use case. */
+internal data class ForumTopicsCall(
+    val reference: String,
+    val limit: Int,
+    val cursor: String?,
+    val query: String?,
+    val closed: Boolean?,
+    val iconEmojiId: Long?,
+)
 
 /** A members request: the chat reference and the requested limit. */
 internal data class MemberCall(val reference: String, val limit: Int)
@@ -975,6 +1005,7 @@ internal fun cliFixture(
     downloadMedia: DownloadMedia = FakeDownloadMedia(),
     sessions: Sessions = FakeSessions(),
     photos: Photos = FakePhotos(),
+    forumTopics: ForumTopics = FakeForumTopics(),
     stickers: Stickers = FakeStickers(),
     configDir: Path = Paths.get("config"),
     environment: Map<String, String> = emptyMap(),
@@ -1008,6 +1039,7 @@ internal fun cliFixture(
         sendMediaFactory = { sendMedia },
         sessionsFactory = { sessions },
         photosFactory = { photos },
+        forumTopicsFactory = { forumTopics },
         stickersFactory = { stickers },
         isInteractiveTerminal = interactiveTerminal,
         progressFactory = progressFactory,
@@ -1059,6 +1091,7 @@ internal fun cliFixture(
             SessionsCommand(),
             ChatPhotoHistoryCommand(),
             ProfilePhotosCommand(),
+            ForumTopicsCommand(),
             StickersCommand(),
             StickerSetCommand(),
             SendStickerCommand(),

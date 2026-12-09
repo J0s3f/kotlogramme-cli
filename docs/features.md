@@ -3,6 +3,15 @@
 User-facing features that actually ship, newest first. A feature appears here once it is usable, not
 when it is planned. See [`plan.md`](plan.md) for what is coming.
 
+## Forum topics
+
+`topics <chat>` lists the topics of a forum supergroup with their id, title, creation time, unread and
+mention counts, and whether each is pinned, closed or hidden, plus its custom icon emoji id. `--query
+<text>` keeps topics whose title contains the text, `--closed` or `--open` keeps one state (the two are
+mutually exclusive), `--icon <emoji id>` keeps topics using that custom emoji and `--limit` is 1 to 100
+(default 50). A full page prints `# next: --after <cursor>`, where the cursor is
+`<epochMillis>:<topMessageId>:<topicId>` of the last topic. The shell lists it as a `cli` verb.
+
 ## Table width
 
 A table in the default format never grows wider than the terminal it is shown on. When its natural
@@ -47,7 +56,8 @@ cursor.
 The cursor format is per listing shape: a message-id listing (`history`, `search`, `list-files`,
 `chat-photo-history`) uses the last row's message id; an offset-index listing (`blocked`,
 `profile-photos`, `members`) uses the next index, the previous offset plus the rows returned; and
-`dialogs` uses `<peerId>:<topMessageId>:<epochMillis>` from the last row.
+`dialogs` uses `<peerId>:<topMessageId>:<epochMillis>` from the last row; `topics` uses
+`<epochMillis>:<topMessageId>:<topicId>`.
 
 ## Media (Phases 4 and 7)
 

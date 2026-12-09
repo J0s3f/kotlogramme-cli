@@ -35,6 +35,8 @@ import org.kotlogramme.cli.adapter.telegram.KotlogramMessageWriteGateway
 import org.kotlogramme.cli.adapter.telegram.KotlogramMessageWriteOperations
 import org.kotlogramme.cli.adapter.telegram.KotlogramParticipantGateway
 import org.kotlogramme.cli.adapter.telegram.KotlogramParticipantOperations
+import org.kotlogramme.cli.adapter.telegram.KotlogramForumTopicGateway
+import org.kotlogramme.cli.adapter.telegram.KotlogramForumTopicOperations
 import org.kotlogramme.cli.adapter.telegram.KotlogramPhotoGateway
 import org.kotlogramme.cli.adapter.telegram.KotlogramPhotoOperations
 import org.kotlogramme.cli.adapter.telegram.KotlogramSearchOperations
@@ -58,6 +60,7 @@ import org.kotlogramme.cli.application.port.api.ListDialogs
 import org.kotlogramme.cli.application.port.api.ListFolders
 import org.kotlogramme.cli.application.port.api.Listen
 import org.kotlogramme.cli.application.port.api.MessageWriter
+import org.kotlogramme.cli.application.port.api.ForumTopics
 import org.kotlogramme.cli.application.port.api.Photos
 import org.kotlogramme.cli.application.port.api.ReadHistory
 import org.kotlogramme.cli.application.port.api.SearchMessages
@@ -83,6 +86,7 @@ import org.kotlogramme.cli.application.service.ListDialogsService
 import org.kotlogramme.cli.application.service.ListFoldersService
 import org.kotlogramme.cli.application.service.ListenService
 import org.kotlogramme.cli.application.service.MessageWritingService
+import org.kotlogramme.cli.application.service.ForumTopicsService
 import org.kotlogramme.cli.application.service.PhotosService
 import org.kotlogramme.cli.application.service.ReadHistoryService
 import org.kotlogramme.cli.application.service.SearchMessagesService
@@ -130,6 +134,7 @@ class AppContext(
     private val downloadMediaFactory: (AppConfig) -> DownloadMedia = { config -> defaultDownloadMedia(config, clients) },
     private val sessionsFactory: (AppConfig) -> Sessions = { config -> defaultSessions(config, clients) },
     private val photosFactory: (AppConfig) -> Photos = { config -> defaultPhotos(config, clients) },
+    private val forumTopicsFactory: (AppConfig) -> ForumTopics = { config -> defaultForumTopics(config, clients) },
     private val mediaProbeFactory: () -> MediaProbe = ::FileMediaProbe,
     /**
      * Whether the output is a terminal a person is watching, which is what puts an upload's progress
@@ -229,6 +234,9 @@ class AppContext(
 
     /** The photo-listing use case, with the same missing-credentials error as [authenticate]. */
     fun photos(): Photos = photosFactory(configured())
+
+    /** The forum-topic listing use case, with the same missing-credentials error as [authenticate]. */
+    fun forumTopics(): ForumTopics = forumTopicsFactory(configured())
 
     /** The media probe: what a local file should be sent as, and the video metadata it carries. */
     fun mediaProbe(): MediaProbe = mediaProbeFactory()
@@ -418,6 +426,16 @@ private fun defaultPhotos(config: AppConfig, clients: TelegramClients<TelegramCl
     val client = clientFor(config, clients)
     val operations = KotlogramPhotoOperations(client)
     return PhotosService(KotlogramPhotoGateway(operations, ChatReferenceResolver(KotlogramChatOperations(client))))
+}
+
+private fun defaultForumTopics(config: AppConfig, clients: TelegramClients<TelegramClient>): ForumTopics {
+    val client = clientFor(config, clients)
+    return ForumTopicsService(
+        KotlogramForumTopicGateway(
+            KotlogramForumTopicOperations(client),
+            ChatReferenceResolver(KotlogramChatOperations(client)),
+        ),
+    )
 }
 
 /** The gateway both media commands share, so a send and a download resolve a peer the same way. */

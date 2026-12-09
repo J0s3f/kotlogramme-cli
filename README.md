@@ -10,8 +10,8 @@ application.
 > **Status: usable.** Phases 1-9 are implemented: authentication, configuration, dialogs, history,
 > sending and editing, media and files, contacts, search, chat members, dialog folders, live
 > updates, an interactive shell, admin rights, stickers and inline. The current release is
-> [`v0.11.2`](https://github.com/J0s3f/kotlogramme-cli/releases/tag/v0.11.2), carrying the fat jar and
-> the distribution; it builds on the `kotlogram` `v0.9.17` tag from JitPack. Later additions beyond
+> [`v0.12.0`](https://github.com/J0s3f/kotlogramme-cli/releases/tag/v0.12.0), carrying the fat jar and
+> the distribution; it builds on the `kotlogram` `v0.9.18` tag from JitPack. Later additions beyond
 > the original phases:
 > `download-media`, `list-files` with a server-side media-kind filter, and an upload progress bar for
 > `send-file`. Received messages render their formatting, and a message's inline bot is
@@ -118,19 +118,19 @@ still streams in chunks rather than holding the whole file in the heap.
 
 ## Getting the client
 
-The current release is [`v0.11.2`](https://github.com/J0s3f/kotlogramme-cli/releases/tag/v0.11.2). Its
+The current release is [`v0.12.0`](https://github.com/J0s3f/kotlogramme-cli/releases/tag/v0.12.0). Its
 GitHub Release carries the JVM artifacts below and five single-file native executables:
 
 - **`kotlogramme-all.jar`** - a single runnable fat jar. Run it with JDK 25:
   ```bash
   java -jar kotlogramme-all.jar --help
   ```
-- **`kotlogramme-0.11.2.zip`** - the `distZip` distribution. Unpack it and run
-  `kotlogramme-0.11.2/bin/kotlogramme` (or `kotlogramme-0.11.2\bin\kotlogramme.bat` on Windows); the
+- **`kotlogramme-0.12.0.zip`** - the `distZip` distribution. Unpack it and run
+  `kotlogramme-0.12.0/bin/kotlogramme` (or `kotlogramme-0.12.0\bin\kotlogramme.bat` on Windows); the
   jar and its dependencies live in `lib/`.
 
-- **Single-file native executables** — `kotlogramme-0.11.2-windows-x86_64.exe` and
-  `kotlogramme-0.11.2-{linux,macos}-{x86_64,aarch64}`. Run the downloaded file directly; on
+- **Single-file native executables** — `kotlogramme-0.12.0-windows-x86_64.exe` and
+  `kotlogramme-0.12.0-{linux,macos}-{x86_64,aarch64}`. Run the downloaded file directly; on
   Linux/macOS first use `chmod +x`. These require no JRE, JDK or installer. Support libraries are
   embedded by Wrappe and extracted into a temporary cache. See [native requirements](docs/native-image.md).
 
@@ -185,7 +185,7 @@ See [`docs/native-image.md`](docs/native-image.md) for setup, platform requireme
 
 ## Picking the facade version
 
-The client depends on the facade's `v0.9.17` tag, resolved from JitPack. To pin a different one, pass
+The client depends on the facade's `v0.9.18` tag, resolved from JitPack. To pin a different one, pass
 it explicitly - any published facade tag works:
 
 ```bash
