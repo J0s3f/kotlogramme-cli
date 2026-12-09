@@ -3,17 +3,30 @@
 // runs with an empty configuration, so a tool call that needs one must come back as a readable tool error.
 //
 // usage: node interop.mjs <command> [leading arguments...]     (the script appends: mcp --access <level>)
+import { readFileSync } from 'node:fs';
 import { Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 
 const [command, ...leading] = process.argv.slice(2);
 if (!command) throw new Error('usage: node interop.mjs <command> [leading arguments...]');
 
+// The tools each level must offer come from docs/mcp-tools.md, which a test generates from the tool catalogue,
+// so a new tool changes one place. This run has no --files-dir, so the tools that need it are not expected.
+const catalogue = readFileSync(new URL('../../docs/mcp-tools.md', import.meta.url), 'utf8');
+const expectedByLevel = new Map();
+for (const section of catalogue.split(/^## /m).slice(1)) {
+  const [heading, ...rest] = section.split(/^### /m);
+  expectedByLevel.set(heading.trim(), rest
+    .filter((tool) => !tool.includes('Needs `--files-dir`.'))
+    .map((tool) => tool.match(/^`([^`]+)`/)[1]));
+}
+const cumulative = (upTo) => ['read-only', 'read-write', 'full'].slice(0, upTo + 1).flatMap((name) => expectedByLevel.get(name));
+
 const modes = ['legacy', 'auto', { pin: '2026-07-28' }];
 const levels = [
-  { name: 'read-only', tools: 15, offers: 'telegram_list_chats', withholds: 'telegram_send_message' },
-  { name: 'read-write', tools: 26, offers: 'telegram_send_message', withholds: 'telegram_delete_messages' },
-  { name: 'full', tools: 36, offers: 'telegram_delete_messages', withholds: null },
+  { name: 'read-only', tools: cumulative(0), offers: 'telegram_list_chats', withholds: 'telegram_send_message' },
+  { name: 'read-write', tools: cumulative(1), offers: 'telegram_send_message', withholds: 'telegram_delete_messages' },
+  { name: 'full', tools: cumulative(2), offers: 'telegram_delete_messages', withholds: null },
 ];
 let failures = 0;
 
@@ -31,7 +44,8 @@ for (const level of levels) {
       const tools = (await client.listTools()).tools;
       const byName = new Map(tools.map((tool) => [tool.name, tool]));
 
-      const countMatches = tools.length === level.tools;
+      const countMatches = tools.length === level.tools.length
+        && [...tools.map((t) => t.name)].sort().join() === [...level.tools].sort().join();
       const offered = byName.has(level.offers);
       const withheld = level.withholds === null || !byName.has(level.withholds);
       const namesSorted = tools.map((t) => t.name).join() === [...tools.map((t) => t.name)].sort().join();
