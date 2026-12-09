@@ -2,6 +2,20 @@
 
 All notable changes to `kotlogramme-cli` are recorded here.
 
+## 0.12.1 - 2026-12-09
+
+Built on the `kotlogram` `v0.9.18` tag, resolved from JitPack.
+
+### Features
+
+- The MCP server offers `telegram_list_forum_topics` (read-only), which lists a forum group's topics with the
+  same filters and paging as `topics`.
+
+### Documentation
+
+- `docs/mcp-tools.md` lists every MCP tool with its level and arguments. It is generated from the tool catalogue
+  and checked by a test, so it cannot drift from what the server offers.
+
 ## 0.12.0 - 2026-12-09
 
 Built on the `kotlogram` `v0.9.18` tag, resolved from JitPack (Telegram TL layer 234).
