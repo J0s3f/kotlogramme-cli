@@ -82,6 +82,10 @@ tasks.test {
     // The terminal checks load JLine's FFM provider, which makes restricted calls; the application is
     // launched with this flag too, and without it every test run prints a warning.
     jvmArgs("--enable-native-access=ALL-UNNAMED")
+    // `-PupdateDocs` lets the documentation tests rewrite the generated pages instead of failing on drift.
+    if (project.hasProperty("updateDocs")) {
+        systemProperty("kotlogramme.updateDocs", "true")
+    }
     testLogging {
         events("passed", "skipped", "failed")
     }

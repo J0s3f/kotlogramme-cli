@@ -6,11 +6,11 @@ Status: implemented, see below. Written 2026-11-08 against MCP spec revision **2
 ## Implementation status (2026-11-08)
 
 Phases 1 to 5 and 7 are implemented in `adapter.mcp` and `adapter.cli.McpCommand`: `kotlogramme mcp` speaks both
-eras over stdio and offers 15 read only tools, 11 more at `--access read-write` and 10 more at `--access full`,
-plus the three file tools behind `--files-dir`. Decisions 0026 to 0030 are in `docs/decisions.md`.
+eras over stdio. The tools it offers at each `--access` level, with their arguments, are listed in the generated
+[`mcp-tools.md`](mcp-tools.md); this plan does not repeat counts that change with every tool. Decisions 0026 to 0030 are in `docs/decisions.md`.
 
 Added in phases 4, 5 and 7, beyond the catalogue of section 5:
-- Read only: `telegram_list_files`, `telegram_list_blocked`, `telegram_get_member_rights`, `telegram_list_sessions`.
+- Read only: `telegram_list_files`, `telegram_list_blocked`, `telegram_get_member_rights`, `telegram_list_sessions`, `telegram_list_forum_topics`.
 - Read-write: `telegram_remove_reaction`, `telegram_unpin_message`, `telegram_invite_member`.
 - Full: `telegram_unpin_all_messages`, `telegram_restrict_member`, `telegram_terminate_all_sessions` (needs
   `confirm: true`); `telegram_block` and `telegram_unblock` are `telegram_block_user` and `telegram_unblock_user`.

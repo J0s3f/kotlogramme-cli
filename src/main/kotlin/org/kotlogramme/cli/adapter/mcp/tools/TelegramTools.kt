@@ -7,6 +7,7 @@ import org.kotlogramme.cli.application.port.api.Authenticate
 import org.kotlogramme.cli.application.port.api.ChatMembers
 import org.kotlogramme.cli.application.port.api.Contacts
 import org.kotlogramme.cli.application.port.api.DownloadMedia
+import org.kotlogramme.cli.application.port.api.ForumTopics
 import org.kotlogramme.cli.application.port.api.ListDialogs
 import org.kotlogramme.cli.application.port.api.ListFolders
 import org.kotlogramme.cli.application.port.api.Listen
@@ -33,6 +34,7 @@ class TelegramTools(
     private val contacts: () -> Contacts,
     private val chatMembers: () -> ChatMembers,
     private val listFolders: () -> ListFolders,
+    private val forumTopics: () -> ForumTopics,
     private val messageWriter: () -> MessageWriter,
     private val adminRights: () -> AdminRights,
     private val sessions: () -> Sessions,
@@ -58,6 +60,7 @@ class TelegramTools(
         ListMembersTool(chatMembers),
         GetMemberRightsTool(adminRights),
         ListFoldersTool(listFolders),
+        ListForumTopicsTool(forumTopics),
         ListSessionsTool(sessions),
         WaitForMessageTool(listen, clock),
     )

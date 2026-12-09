@@ -76,6 +76,7 @@ class McpCommand(
         contacts = appContext::contacts,
         chatMembers = appContext::chatMembers,
         listFolders = appContext::listFolders,
+        forumTopics = appContext::forumTopics,
         messageWriter = appContext::messageWriter,
         adminRights = appContext::adminRights,
         sessions = appContext::sessions,

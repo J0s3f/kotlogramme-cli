@@ -50,6 +50,9 @@ The primary development machine is Windows; use PowerShell. CI runs on Linux.
 - The dependency is JitPack's `com.github.J0s3f:kotlogram` (default tag `v0.9.18`, which reaches
   JitPack before Maven Central catches up). Override with `-PkotlogrammeVersion=...` to test a
   different tag.
+- Lists that mirror the code are generated, not written: `docs/mcp-tools.md` comes from the tool catalogue
+  (`McpToolDocsTest` fails on drift; regenerate with `./gradlew test --tests '*McpToolDocsTest*' -PupdateDocs`).
+  Do not repeat tool counts by hand in prose.
 - The versions the docs advertise are set and checked by `scripts/version.sh`: `set <cli-version>
   <facade-tag>` rewrites the README and the build pin, and `check <cli-version>` fails when they
   disagree. The release workflow runs `check` on the tag, so a stale README cannot ship.

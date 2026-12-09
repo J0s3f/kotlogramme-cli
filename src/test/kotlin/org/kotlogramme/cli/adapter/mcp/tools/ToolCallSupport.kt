@@ -14,6 +14,7 @@ import org.kotlogramme.cli.adapter.cli.FakeAuthenticate
 import org.kotlogramme.cli.adapter.cli.FakeChatMembers
 import org.kotlogramme.cli.adapter.cli.FakeContacts
 import org.kotlogramme.cli.adapter.cli.FakeDownloadMedia
+import org.kotlogramme.cli.adapter.cli.FakeForumTopics
 import org.kotlogramme.cli.adapter.cli.FakeListDialogs
 import org.kotlogramme.cli.adapter.cli.FakeListFolders
 import org.kotlogramme.cli.adapter.cli.FakeListen
@@ -29,6 +30,7 @@ import org.kotlogramme.cli.application.port.api.AdminRights
 import org.kotlogramme.cli.application.port.api.ChatMembers
 import org.kotlogramme.cli.application.port.api.Contacts
 import org.kotlogramme.cli.application.port.api.DownloadMedia
+import org.kotlogramme.cli.application.port.api.ForumTopics
 import org.kotlogramme.cli.application.port.api.MessageWriter
 import org.kotlogramme.cli.application.port.api.SearchMessages
 import org.kotlogramme.cli.application.port.api.SendMedia
@@ -64,6 +66,7 @@ internal fun fakeTelegramTools(
     contacts: Contacts = FakeContacts(),
     adminRights: AdminRights = FakeAdminRights(),
     sessions: Sessions = FakeSessions(),
+    forumTopics: ForumTopics = FakeForumTopics(),
     searchMessages: SearchMessages = FakeSearchMessages(),
     sendMedia: SendMedia = FakeSendMedia(),
     downloadMedia: DownloadMedia = FakeDownloadMedia(),
@@ -76,6 +79,7 @@ internal fun fakeTelegramTools(
     contacts = { contacts },
     chatMembers = { chatMembers },
     listFolders = { FakeListFolders() },
+    forumTopics = { forumTopics },
     messageWriter = { messageWriter },
     adminRights = { adminRights },
     sessions = { sessions },

@@ -220,22 +220,10 @@ trace.
   stdin and stdout, so an AI application such as Claude can read the account. It speaks the current
   stateless revision (2026-07-28) and the handshake revisions (2025-11-25, 2025-06-18) from one process. Log
   in once with `login` first: stdin is the protocol, so the server cannot ask. The default access level is
-  `read-only`, and tools above the chosen level are neither listed nor callable. Three levels, each adding to
-  the one below:
-  - `read-only` (15 tools): `telegram_whoami`, `telegram_list_chats`, `telegram_read_history`,
-    `telegram_search_messages`, `telegram_count_messages`, `telegram_get_pinned_message`,
-    `telegram_list_files`, `telegram_list_contacts`, `telegram_search_contacts`, `telegram_list_blocked`,
-    `telegram_list_members`, `telegram_get_member_rights`, `telegram_list_folders`, `telegram_list_sessions`
-    and `telegram_wait_for_message` (waits for the next message from someone else, with a timeout of at most
-    five minutes).
-  - `read-write` (11 more): `telegram_send_message`, `telegram_edit_message`, `telegram_forward_messages`,
-    `telegram_mark_read`, `telegram_react`, `telegram_remove_reaction`, `telegram_pin_message`,
-    `telegram_unpin_message`, `telegram_send_chat_action`, `telegram_invite_member` and
-    `telegram_import_contact`.
-  - `full` (10 more, all marked `destructiveHint`): `telegram_delete_messages`, `telegram_unpin_all_messages`,
-    `telegram_kick_member`, `telegram_restrict_member`, `telegram_set_admin_rights`, `telegram_block_user`,
-    `telegram_unblock_user`, `telegram_delete_contact`, `telegram_terminate_session` and
-    `telegram_terminate_all_sessions` (which needs `confirm` to be true).
+  `read-only`, and tools above the chosen level are neither listed nor callable. The levels are `read-only`,
+  `read-write` and `full`, each adding to the one below. Every tool with its level and arguments is in
+  [`mcp-tools.md`](mcp-tools.md), which is generated from the tool catalogue, so it cannot drift from what the
+  server offers. `telegram_list_forum_topics` (read-only) lists a forum's topics like `topics` does.
 
   `--files-dir DIRECTORY` adds the file tools, limited to that directory: `telegram_send_file` and
   `telegram_send_album` (from `read-write` on) send files from it, and `telegram_download_media` (at every

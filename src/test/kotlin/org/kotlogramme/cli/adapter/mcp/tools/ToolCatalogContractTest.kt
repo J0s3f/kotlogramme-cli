@@ -32,7 +32,7 @@ class ToolCatalogContractTest {
     fun `the catalog has the planned number of tools at each level`() {
         val byLevel = everyTool().groupingBy { it.access }.eachCount()
 
-        assertEquals(mapOf(AccessLevel.READ_ONLY to 16, AccessLevel.READ_WRITE to 13, AccessLevel.FULL to 10), byLevel)
+        assertEquals(mapOf(AccessLevel.READ_ONLY to 17, AccessLevel.READ_WRITE to 13, AccessLevel.FULL to 10), byLevel)
     }
 
     @Test

@@ -104,9 +104,9 @@ class McpCommandTest {
         val readWrite = toolNames("--access", "read-write")
         val full = toolNames("--access", "full")
 
-        assertEquals(15, readOnly.size)
-        assertEquals(26, readWrite.size)
-        assertEquals(36, full.size)
+        assertEquals(16, readOnly.size)
+        assertEquals(27, readWrite.size)
+        assertEquals(37, full.size)
         assertTrue(readWrite.containsAll(readOnly) && full.containsAll(readWrite))
         assertTrue("telegram_send_message" in readWrite && "telegram_send_message" !in readOnly)
         assertTrue("telegram_delete_messages" in full && "telegram_delete_messages" !in readWrite)

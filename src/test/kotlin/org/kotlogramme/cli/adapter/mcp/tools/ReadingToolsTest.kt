@@ -10,11 +10,13 @@ import kotlinx.serialization.json.put
 import org.kotlogramme.cli.adapter.cli.FakeAuthenticate
 import org.kotlogramme.cli.adapter.cli.FakeChatMembers
 import org.kotlogramme.cli.adapter.cli.FakeContacts
+import org.kotlogramme.cli.adapter.cli.FakeForumTopics
 import org.kotlogramme.cli.adapter.cli.FakeListDialogs
 import org.kotlogramme.cli.adapter.cli.FakeListFolders
 import org.kotlogramme.cli.adapter.cli.FakeMessageWriter
 import org.kotlogramme.cli.adapter.cli.FakeReadHistory
 import org.kotlogramme.cli.adapter.cli.FakeSearchMessages
+import org.kotlogramme.cli.adapter.cli.ForumTopicsCall
 import org.kotlogramme.cli.adapter.cli.testAccount
 import org.kotlogramme.cli.adapter.mcp.LEGACY_LATEST
 import org.kotlogramme.cli.adapter.mcp.MODERN
@@ -34,6 +36,7 @@ import org.kotlogramme.cli.domain.Chat
 import org.kotlogramme.cli.domain.ChatKind
 import org.kotlogramme.cli.domain.Contact
 import org.kotlogramme.cli.domain.Folder
+import org.kotlogramme.cli.domain.ForumTopic
 import org.kotlogramme.cli.domain.Message
 import org.kotlogramme.cli.domain.Participant
 import java.time.Instant
@@ -238,6 +241,77 @@ class ReadingToolsTest {
 
         assertEquals("Work", body.items().single().text("title"))
     }
+
+    @Test
+    fun `list_forum_topics lists the topics and defaults to every state`() {
+        val fake = FakeForumTopics(listOf(topic(1)))
+
+        val body = ListForumTopicsTool { fake }.run("chat" to "@forum").body()
+
+        assertEquals(listOf(ForumTopicsCall("@forum", 50, null, null, null, null)), fake.calls)
+        assertEquals("topic 1", body.items().single().text("title"))
+        assertNull(body["next_cursor"])
+    }
+
+    @Test
+    fun `list_forum_topics maps state to the closed filter`() {
+        for ((state, closed) in listOf("open" to false, "closed" to true, "all" to null)) {
+            val fake = FakeForumTopics(listOf(topic(1)))
+
+            ListForumTopicsTool { fake }.run("chat" to "@forum", "state" to state)
+
+            assertEquals(closed, fake.calls.single().closed, state)
+        }
+    }
+
+    @Test
+    fun `list_forum_topics rejects an unknown state`() {
+        val fake = FakeForumTopics(listOf(topic(1)))
+
+        assertFailsWith<IllegalArgumentException> {
+            ListForumTopicsTool { fake }.run("chat" to "@forum", "state" to "archived")
+        }
+        assertTrue(fake.calls.isEmpty())
+    }
+
+    @Test
+    fun `list_forum_topics passes the query and the cursor through`() {
+        val fake = FakeForumTopics(listOf(topic(1)))
+
+        ListForumTopicsTool { fake }.run("chat" to "@forum", "query" to "bugs", "cursor" to "1000:40:2", "limit" to 5)
+
+        assertEquals(ForumTopicsCall("@forum", 5, "1000:40:2", "bugs", null, null), fake.calls.single())
+    }
+
+    @Test
+    fun `list_forum_topics offers the cursor of the last topic on a full page`() {
+        val fake = FakeForumTopics(listOf(topic(1), topic(2)))
+
+        val body = ListForumTopicsTool { fake }.run("chat" to "@forum", "limit" to 2).body()
+
+        assertEquals("1767268800000:20:2", body.text("next_cursor"))
+    }
+
+    @Test
+    fun `list_forum_topics refuses a limit above 100`() {
+        assertFailsWith<IllegalArgumentException> {
+            ListForumTopicsTool { FakeForumTopics() }.run("chat" to "@forum", "limit" to 101)
+        }
+    }
+
+    private fun topic(id: Int) = ForumTopic(
+        id = id,
+        title = "topic $id",
+        createdAt = Instant.parse("2026-01-01T12:00:00Z"),
+        topMessageId = id * 10,
+        iconEmojiId = null,
+        unreadCount = 0,
+        unreadMentions = 0,
+        pinned = false,
+        closed = false,
+        hidden = false,
+        mine = false,
+    )
 
     // --- all of them
 
